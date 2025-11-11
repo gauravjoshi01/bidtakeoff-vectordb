@@ -149,4 +149,25 @@ class ConfigManager:
         """  
         secrets_to_get = ["DocumentIntelligence-Endpoint", "DocumentIntelligence-Key"]  
         secret_values = self._get_secrets(secrets_to_get)  
-        return secret_values["DocumentIntelligence-Endpoint"], secret_values["DocumentIntelligence-Key"]  
+        return secret_values["DocumentIntelligence-Endpoint"], secret_values["DocumentIntelligence-Key"]
+
+    def get_azure_search_secrets(self):
+        """
+        Retrieve Azure Search configuration from Key Vault.
+        Returns a tuple: (azure_search_endpoint, azure_search_key)
+        """
+        secrets_to_get = ["AZURE_SEARCH_API_KEY"]
+        secret_values = self._get_secrets(secrets_to_get)
+        return "https://multimodal-ai-search.search.windows.net", secret_values["AZURE_SEARCH_API_KEY"]
+
+    def get_product_specs_index_name(self):
+        """
+        Return the product specs index name.
+        """
+        return "multimodal-ai-search"
+
+    def get_metadata_index_name(self):
+        """
+        Return the metadata index name.
+        """
+        return "metadata-db"

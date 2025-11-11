@@ -99,30 +99,27 @@ class VectorIndexPipeline:
         logging.info(f"Parsed markdown text into {len(chunks)} chunks.")  
   
         # Build the vector store for the processed document  
-        products_specs_db = self.vector_builder.create_products_specs_db(chunks, self.vector_store_name, document_metadata)  
+        self.vector_builder.create_products_specs_db(chunks, document_metadata)
         logging.info(f"Vector store created for {file_name}")  
   
-        return products_specs_db  
-  
-    def update_metadata_db(self, products_specs_db):  
+    def update_metadata_db(self):
         """Update the metadata vector database with any new metadata values from the current batch."""  
         # Load current metadata DB  
-        metadata_db = self.vector_builder.load_vectorstore_blob("metadata-db")  
-        metadata_db_documents = self.vector_builder.get_all_documents(metadata_db)  
+        metadata_db_documents = self.vector_builder.get_all_documents('metadata')
         unique_metadata_values = self.vector_builder.get_unique_metadata_values_from_metadata_db(metadata_db_documents)  
   
         # Get unique metadata from product specs DB  
-        products_db_documents = self.vector_builder.get_all_documents(products_specs_db)  
+        products_db_documents = self.vector_builder.get_all_documents('product_specs')
         unique_metadata_values_products_db = self.vector_builder.get_unique_metadata_values_from_product_specs_db(products_db_documents)  
   
         # For each metadata key, check for new entries and update DB as needed  
-        for key in unique_metadata_values.keys():  
-            set1 = set(unique_metadata_values[key])  
+        for key in unique_metadata_values_products_db.keys():
+            set1 = set(unique_metadata_values.get(key, []))
             set2 = set(unique_metadata_values_products_db[key])  
             new_metadata = list(set2 - set1)  
             if new_metadata:  
                 logging.info(f"New metadata found for key {key}: {new_metadata}")  
-                metadata_db = self.vector_builder.create_update_metadata_vector_db(new_metadata)  
+                self.vector_builder.create_update_metadata_vector_db({key: new_metadata})
         logging.info("Metadata db updated.")  
   
     def run(self):  
@@ -136,21 +133,15 @@ class VectorIndexPipeline:
   
             # Load CSV into DataFrame  
             df = pd.read_csv(temp_file_path)  
-
-            #TODO remove
-            print(len(df))
   
             # Filter out documents already added to the index  
             df = df[df["added_to_index"].str.lower() != 'yes']
-
-            #TODO remove
-            print(len(df))  
   
             # Process each new document and update the metadata-db  
             for i, row in df.iterrows():  
                 try:  
-                    products_specs_db = self.process_document(row)  
-                    self.update_metadata_db(products_specs_db)  
+                    self.process_document(row)
+                    self.update_metadata_db()
                 except Exception as e:  
                     logging.error(f"Error processing document {row['file_name']}: {e}")  
   

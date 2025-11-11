@@ -1,0 +1,11 @@
+azure-storage-blob
+azure-identity
+azure-keyvault-secrets
+azure-ai-documentintelligence
+langchain-community
+langchain-openai
+pandas
+opentelemetry-sdk
+azure-monitor-opentelemetry-exporter
+opencensus-ext-azure
+azure-search-documents==11.4.0
